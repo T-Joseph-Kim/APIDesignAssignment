@@ -1,0 +1,71 @@
+openapi: 3.6.7
+info:
+  title: Movie Theater API
+  description: API for browsing movie showtimes, creating reservations, and canceling bookings.
+  version: 1.6.7
+
+paths:
+  /movies/{id}/showtimes:
+    get:
+      summary: Retrieve showtimes for a specific movie
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID of the movie
+        - in: query
+          name: date
+          schema:
+            type: string
+            format: date
+          description: Optional date filter
+      responses:
+        '200':
+          description: Successfully retrieved showtimes
+        '404':
+          description: Movie not found or no showtimes available
+
+  /reservations:
+    post:
+      summary: Create a new seat reservation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user: { type: string }
+                movie_id: { type: string }
+                seat_numbers:
+                  type: array
+                  items: { type: string }
+      responses:
+        '200':
+          description: Reservation created successfully
+        '400':
+          description: Invalid seat selection
+        '404':
+          description: Showtime not found
+
+  /reservations/{reservation_id}:
+    delete:
+      summary: Cancel an existing reservation
+      parameters:
+        - in: path
+          name: reservation_id
+          required: true
+          schema:
+            type: string
+          description: ID of the reservation to cancel
+      responses:
+        '200':
+          description: Reservation canceled successfully
+        '400':
+          description: Cannot cancel — reservation already used
+        '404':
+          description: Reservation not found
+        '500':
+          description: Server error while canceling reservation
